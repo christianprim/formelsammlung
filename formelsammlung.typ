@@ -1,8 +1,8 @@
 #import "@preview/unify:0.7.1": add-unit, num, qty, unit
 #import "@preview/ccicons:1.0.1": ccicon
-#import "@preview/cetz:0.5.2"
+#import "@preview/cetz:0.5.3"
 #import "@preview/cetz-plot:0.1.4"
-#import "@preview/zap:0.5.0"
+#import "@preview/ohmage:26.12.6"
 
 // Version
 #let version = sys.inputs.at("version", default: "NN")
@@ -45,8 +45,8 @@
 // für neg. Ladung
 #let negativ = gradient.radial(white, blue.transparentize(50%), center: (25%, 25%))
 
-// Einstellungen für Schaltschemen mit zap
-#let zap-style = (
+// Einstellungen für Schaltschemen mit ohmage
+#let ohmage-style = (
   scale: (x: 0.5, y: 0.5),
   stroke: 0.5pt,
   decoration: (
@@ -57,9 +57,7 @@
     ),
     voltage: (
       stroke: blue,
-      start: (-.3, .0),
-      end: (.3, .0),
-      center: (0, .2),
+      distance: 2pt,
     ),
   ),
 )
@@ -2365,40 +2363,46 @@
   [Reihenschaltung], grid.cell(colspan: 2)[$R_"tot"=sum R_i$], [$[R_"tot"]=qty("1", "Ohm")$],
   [
     #align(center)[
-      #zap.circuit({
-        import zap: *
+      #ohmage.circuit({
+        import ohmage: *
 
-        set-style(..zap-style)
+        set-ohmage-style(..ohmage-style)
 
         resistor(
           "r1",
           (),
           (rel: (1.5, 0)),
-          i: (content: text(fill: red)[$I$], anchor: "south"),
-          u: (content: text(fill: blue)[$U_1$], label-distance: 6pt),
-          label: (content: $R_1$, anchor: "south", distance: 2pt),
+          u: (content: text(fill: blue)[$U_1$], label-distance: 1pt),
+          label: (content: $R_1$, anchor: "south", distance: 1pt),
         )
         resistor(
           "r2",
           (1.5, 0),
           (rel: (1.5, 0)),
-          u: (content: text(fill: blue)[$U_2$], label-distance: 6pt),
-          label: (content: $R_2$, anchor: "south", distance: 2pt),
+          u: (content: text(fill: blue)[$U_2$], label-distance: 1pt),
+          label: (content: $R_2$, anchor: "south", distance: 1pt),
+        )
+        wire(
+          (1.8, 0),
+          (1.2, 0),
+          i: (content: text(fill: red)[$I$], label-distance: 2pt),
         )
       })
     ]
   ], [$R_i$], [Einzelwiderstände], [$[R_i]=qty("1", "Ohm")$],
 
   grid.cell(rowspan: 2)[Parallelschaltung \ #align(center)[
-      #zap.circuit({
-        import zap: *
+      #ohmage.circuit({
+        import ohmage: *
 
-        set-style(..zap-style)
+        set-ohmage-style(..ohmage-style)
 
-        resistor("r1", (), (rel: (1.5, 0)), u: (content: text(fill: blue)[$U$], label-distance: 6pt), label: (content: $R_1$, anchor: "south", distance: 2pt))
+        resistor("r1", (), (rel: (1.5, 0)), u: (content: text(fill: blue)[$U$], label-distance: 2pt), label: (content: $R_1$, anchor: "south", distance: 2pt))
         resistor("r2", (0, -0.74), (rel: (1.5, 0)), label: (content: $R_2$, anchor: "south", distance: 2pt))
-        zwire((-0.5, -0.37), (0, 0), i: (content: text(fill: red, size: 8pt)[$I_1$], anchor: "east", distance: 3pt))
-        zwire((-0.5, -0.37), (0, -0.74), i: (content: text(fill: red, size: 8pt)[$I_2$], anchor: "east", distance: 3pt))
+        zwire((-0.5, -0.37), (0, 0))
+        wire((-0.25, 0), (-0.25, -0.1), i: (content: text(fill: red, size: 8pt, $I_1$), label-distance: 2pt, anchor: "south"))
+        zwire((-0.5, -0.37), (0, -0.74))
+        wire((-0.25, -0.74), (-0.25, -0.7), i: (content: text(fill: red, size: 8pt, $I_2$), label-distance: 2pt))
         zwire((1.5, 0), (2, -0.37))
         zwire((1.5, -0.74), (1.75, -0.37), ratio: 100%)
       })
